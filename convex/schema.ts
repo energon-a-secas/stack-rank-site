@@ -2,6 +2,7 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 export default defineSchema({
+  creationBudget: defineTable({ day: v.number(), count: v.number(), total: v.number() }),
   lists: defineTable({
     listId: v.string(),
     editToken: v.optional(v.string()),

@@ -56,6 +56,16 @@ export const createList = mutation({
     }
 
     const now = Date.now();
+    // Counts successful creations since rollout, including lists later deleted.
+    const day = Math.floor(now / 86_400_000);
+    const budget = await ctx.db.query("creationBudget").unique();
+    const count = budget?.day === day ? budget.count : 0;
+    const total = budget?.total ?? 0;
+    if (count >= 100 || total >= 1000) throw new ConvexError("New list capacity reached.");
+    const next = { day, count: count + 1, total: total + 1 };
+    if (budget) await ctx.db.patch(budget._id, next);
+    else await ctx.db.insert("creationBudget", next);
+
     const listId = await ctx.db.insert("lists", {
       listId: args.listId,
       editToken: args.editToken,
