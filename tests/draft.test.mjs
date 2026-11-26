@@ -155,3 +155,17 @@ test('persistList strips what the Convex validators reject', async () => {
   assert.equal(sent.filter(i => i.completedAt).length, 1);
   assert.equal(sent.filter(i => i.blockedMessage).length, 1);
 });
+
+test('overlapping first saves create one list and reuse its edit token', async () => {
+  const s = freshState();
+  const data = fakeData();
+  createNewList(null, s);
+  const first = persistList(data, s);
+  s.list.title = 'Second save';
+  const second = persistList(data, s);
+  await Promise.all([first, second]);
+  assert.equal(data.calls.created.length, 1);
+  assert.match(data.calls.created[0].payload.editToken, /^[a-f0-9]{64}$/);
+  assert.equal(data.calls.updated[0].payload.editToken, data.calls.created[0].payload.editToken);
+  assert.equal(data.calls.updated[0].payload.title, 'Second save');
+});

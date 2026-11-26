@@ -7,27 +7,21 @@ export function getConvexClient() {
   return state.convex;
 }
 
-export async function getList(listId) {
-  try {
-    const client = getConvexClient();
-    if (!client) return null;
-
-    // Call Convex function by name (browser-compatible)
-    return await client.query('lists:getList', { listId });
-  } catch (error) {
-    console.error('Failed to fetch list:', error);
-    return null;
-  }
+export async function getList(listId, editToken) {
+  const client = getConvexClient();
+  if (!client) throw new Error('Convex client is unavailable');
+  return await client.query('lists:getList', editToken ? { listId, editToken } : { listId });
 }
 
 export async function createList(listId, listData) {
   try {
     const client = getConvexClient();
-    if (!client) return null;
+    if (!client) throw new Error('Convex client is unavailable');
 
     // Call Convex function by name (browser-compatible)
     return await client.mutation('lists:createList', {
       listId,
+      editToken: listData.editToken,
       title: listData.title,
       items: listData.items
     });
@@ -40,7 +34,7 @@ export async function createList(listId, listData) {
 export async function updateList(listId, updates) {
   try {
     const client = getConvexClient();
-    if (!client) return null;
+    if (!client) throw new Error('Convex client is unavailable');
 
     // Call Convex function by name (browser-compatible)
     await client.mutation('lists:updateList', {

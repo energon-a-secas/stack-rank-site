@@ -4,6 +4,7 @@ import { v } from "convex/values";
 export default defineSchema({
   lists: defineTable({
     listId: v.string(),
+    editToken: v.optional(v.string()),
     title: v.string(),
     items: v.array(
       v.object({

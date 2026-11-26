@@ -30,7 +30,7 @@ Drag-and-drop reorder team priorities. Share lists via URL, changes sync instant
 
 ## Overview
 
-Stack Rank helps teams prioritize work visually. Drag items to reorder, customize colors, add metadata, and share lists with anyone via URL. No signup needed-anyone with the link can edit.
+Stack Rank helps teams prioritize work visually. Drag items to reorder, customize colors, add metadata, and share lists with anyone via URL. No signup is required. Use the view link to share the list and the separate edit link to give someone permission to change it. Save the edit link to return to your list. Existing links still open their lists in view-only mode. Export and import a list to create a new editable copy.
 
 **Live:** stackrank.neorgon.com
 
@@ -40,7 +40,7 @@ Stack Rank helps teams prioritize work visually. Drag items to reorder, customiz
 
 - **Drag-and-drop reordering** -- Smooth animations with SortableJS, move cards with drag handles
 - **URL sharing** -- Each list gets a unique, unguessable ID. Share the link, collaborate instantly
-- **No authentication** -- Anyone with the URL can view and edit (up to 10 items per list)
+- **Link-based access** — Share a view-only link or a separate edit link
 - **Customizable cards** -- 8 vibrant colors plus priority badges (P0/P1/P2)
 - **Rich metadata** -- Add tags, notes, and priority levels to each item
 - **Default templates** -- Pre-filled lists for shopping, team priorities, reminders, and project steps

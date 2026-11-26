@@ -5,9 +5,12 @@
 import { isListId, parseTags } from './rules.js';
 
 const STORAGE_KEY = 'stack-rank-state';
+const pendingCreates = new WeakMap();
 
 export const state = {
   currentListId: null,
+  editToken: null,
+  canEdit: false,
   list: {
     title: 'New Priority List',
     items: []
@@ -121,6 +124,7 @@ export function loadFromBackend(listData, s = state) {
   };
   s.isModified = false;
   s.isDraft = false;
+  s.canEdit = listData.canEdit === true;
 }
 
 /**
@@ -140,6 +144,8 @@ export function loadFromBackend(listData, s = state) {
 export function createNewList(listId = null, s = state) {
   const newListId = isListId(listId) ? listId : Math.random().toString(36).substring(2, 12);
   s.currentListId = newListId;
+  s.editToken = Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, "0")).join("");
+  s.canEdit = true;
   s.list = {
     title: 'New Priority List',
     items: []
@@ -170,16 +176,28 @@ export async function persistList(dataLayer, s = state) {
     if (!clean.blockedMessage) delete clean.blockedMessage;
     return clean;
   });
-  const payload = { title: s.list.title, items: cleanItems };
+  const { currentListId: listId, editToken } = s;
+  const payload = { title: s.list.title, items: cleanItems, editToken };
 
   if (s.isDraft) {
-    await dataLayer.createList(s.currentListId, payload);
-    s.isDraft = false;
-    return { created: true, listId: s.currentListId };
+    const pending = pendingCreates.get(s);
+    if (pending?.listId === listId) {
+      await pending.promise;
+    } else {
+      const promise = dataLayer.createList(listId, payload);
+      pendingCreates.set(s, { listId, promise });
+      try {
+        await promise;
+        if (s.currentListId === listId) s.isDraft = false;
+        return { created: true, listId };
+      } finally {
+        if (pendingCreates.get(s)?.promise === promise) pendingCreates.delete(s);
+      }
+    }
   }
 
-  await dataLayer.updateList(s.currentListId, payload);
-  return { created: false, listId: s.currentListId };
+  await dataLayer.updateList(listId, payload);
+  return { created: false, listId };
 }
 
 /** Add a new item to the list */

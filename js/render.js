@@ -25,6 +25,11 @@ export function renderList() {
   const emptyStateEl = document.getElementById('emptyState');
 
   titleEl.textContent = state.list.title;
+  titleEl.contentEditable = String(state.canEdit);
+  document.getElementById('main').classList.toggle('read-only', !state.canEdit);
+  for (const id of ['addItemBtn', 'addFirstItemBtn', 'templateBtn', 'importBtn', 'resetRanksBtn']) {
+    document.getElementById(id).disabled = !state.canEdit;
+  }
 
   if (state.list.items.length === 0) {
     itemListEl.classList.add('hidden');
@@ -232,6 +237,10 @@ export function renderUrlDisplay() {
 
   const url = `${window.location.origin}/#/${state.currentListId}/`;
   shareUrlEl.value = url;
+  document.getElementById('editLinkLabel').hidden = !state.canEdit;
+  document.getElementById('editUrl').value = state.canEdit
+    ? `${url}edit/${state.editToken}/`
+    : '';
   urlDisplayEl.style.display = 'block';
 }
 
@@ -304,6 +313,8 @@ function setupDragAndDrop() {
   if (sortableInstance) {
     sortableInstance.destroy();
   }
+
+  if (!state.canEdit) return;
 
   sortableInstance = new Sortable(itemListEl, {
     animation: 200,
@@ -416,6 +427,7 @@ function updateEventListeners() {
 }
 
 async function saveToBackend() {
+  if (!state.canEdit) return;
   const data = await import('./data.js');
   const result = await persistList(data);
 
@@ -424,7 +436,7 @@ async function saveToBackend() {
   // `replaceState` rather than `location.hash`, so a bare visit followed by Back
   // leaves the page instead of stepping through a hash the visitor never chose.
   if (result.created && !window.location.hash) {
-    history.replaceState(null, '', `#/${state.currentListId}/`);
+    history.replaceState(null, '', `#/${state.currentListId}/edit/${state.editToken}/`);
   }
 }
 

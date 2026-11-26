@@ -1174,3 +1174,7 @@ button:active, .btn:active {
 .hidden {
   display: none !important;
 }
+
+.read-only :is(.drag-grip, .item-kebab-btn, .item-actions-dropdown, .uncomplete-item-btn, .delete-item-btn) {
+  display: none;
+}

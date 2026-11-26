@@ -104,10 +104,15 @@
 
       <div class="url-display" id="urlDisplay" style="display: none;">
         <div class="url-display-content">
-          <input type="text" id="shareUrl" readonly>
+          <input type="text" id="shareUrl" aria-label="View-only link" readonly>
           <button id="copyUrlBtn" class="btn btn-small">Copy</button>
         </div>
       </div>
+
+      <label id="editLinkLabel" hidden>
+        Edit link · anyone with this link can edit
+        <input type="text" id="editUrl" readonly>
+      </label>
 
       <div id="itemList" class="item-list">
         <!-- Items will be rendered here -->

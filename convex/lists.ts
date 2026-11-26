@@ -17,25 +17,31 @@ const itemValidator = v.object({
 });
 
 export const getList = query({
-  args: { listId: v.string() },
+  args: { listId: v.string(), editToken: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const list = await ctx.db
       .query("lists")
       .withIndex("by_listId", (q) => q.eq("listId", args.listId))
       .first();
 
-    return list;
+    if (!list) return null;
+    const { editToken, ...publicList } = list;
+    return { ...publicList, canEdit: !!editToken && editToken === args.editToken };
   },
 });
 
 export const createList = mutation({
   args: {
     listId: v.string(),
+    editToken: v.string(),
     title: v.string(),
     items: v.array(itemValidator),
   },
   handler: async (ctx, args) => {
     checkListId(args.listId);
+    if (!/^[a-f0-9]{64}$/.test(args.editToken)) {
+      throw new ConvexError("Invalid edit token.");
+    }
     checkTitle(args.title);
     checkItems(args.items);
 
@@ -52,6 +58,7 @@ export const createList = mutation({
     const now = Date.now();
     const listId = await ctx.db.insert("lists", {
       listId: args.listId,
+      editToken: args.editToken,
       title: args.title,
       items: args.items,
       createdAt: now,
@@ -64,6 +71,7 @@ export const createList = mutation({
 export const updateList = mutation({
   args: {
     listId: v.string(),
+    editToken: v.string(),
     title: v.optional(v.string()),
     items: v.optional(v.array(itemValidator)),
   },
@@ -76,8 +84,8 @@ export const updateList = mutation({
       .withIndex("by_listId", (q) => q.eq("listId", args.listId))
       .first();
 
-    if (!list) {
-      throw new Error("List not found");
+    if (!list?.editToken || list.editToken !== args.editToken) {
+      throw new ConvexError("An edit link is required.");
     }
 
     const updates: any = {
